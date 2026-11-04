@@ -70,7 +70,10 @@ const later = p => { const q = Promise.resolve(p).catch(e => console.error("back
 const push = (ids, payload) => later(pushNow(ids, payload));
 const CSP = { useDefaults: true, directives: { "img-src": ["'self'", "data:", "https:"], ...(PROD ? {} : { "upgrade-insecure-requests": null }) } };
 app.use(helmet({ contentSecurityPolicy: CSP })); app.use(express.json({ limit: "20kb" })); app.use(cookieParser());
-app.use(express.static("public"));
+const PUBLIC_DIR = require("path").join(__dirname, "public");
+app.use(express.static(PUBLIC_DIR));
+app.get("/", (req, res, next) => res.sendFile(require("path").join(PUBLIC_DIR, "index.html"), e => e && next()));
+app.get("/socket.io/socket.io.js", (req, res, next) => process.env.VERCEL ? res.type("js").send("/* realtime is off on Vercel; the app checks every 20 seconds */") : next());
 if (ON_VERCEL) app.use((req, res, next) => dbReady().then(() => next(), e => { console.error("db:", e.message); res.status(503).json({ error: "Database unavailable. Please try again." }); }));
 /* scheduled work: Vercel Cron (daily) or a free pinger such as cron-job.org every minute. Needs CRON_SECRET. Placed before the rate limiter. */
 app.all("/api/cron/tick", wrap(async (req, res) => {

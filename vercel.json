@@ -1,6 +1,6 @@
 {
   "version": 2,
   "rewrites": [{ "source": "/(.*)", "destination": "/api" }],
-  "functions": { "api/index.js": { "maxDuration": 60, "includeFiles": "{areas.js,news.js,assetlinks.json}" } },
+  "functions": { "api/index.js": { "maxDuration": 60, "includeFiles": "{areas.js,news.js,assetlinks.json,public/**}" } },
   "crons": [{ "path": "/api/cron/tick", "schedule": "0 2 * * *" }]
 }
